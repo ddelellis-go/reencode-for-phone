@@ -1,0 +1,6 @@
+github.com/ddelellis-pkg/debugger v0.0.0-20251203071814-003ea0621c2a h1:v+04fwzl6RvSD/2dCczLMNb/TcA62bkMnUKKQhxCbwE=
+github.com/ddelellis-pkg/debugger v0.0.0-20251203071814-003ea0621c2a/go.mod h1:mZjS3PTNw4ud26J4b5z6NQ5plPCQDPngCUqDvQDmNvg=
+github.com/ddelellis-pkg/parsejson v0.0.0-20260621043928-9b21cc6b680e h1:xEGUJPd7JAOOIBPkBBa1XNrQowGOUpWH7fxoFZakzm4=
+github.com/ddelellis-pkg/parsejson v0.0.0-20260621043928-9b21cc6b680e/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
+github.com/ddelellis-pkg/parsejson v0.0.0-20260621044756-9f9e959e1798 h1:rMXPLiSH0i+clOVnmMwEoPPTWdhU4JmuEiHbQfVXeXA=
+github.com/ddelellis-pkg/parsejson v0.0.0-20260621044756-9f9e959e1798/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
