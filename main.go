@@ -4,26 +4,71 @@ import (
 	"fmt"
 	"regexp"
 	"os"
+	"github.com/ddelellis-pkg/cmd"
 	"github.com/ddelellis-pkg/debugger"
 	"github.com/ddelellis-pkg/parsejson"
+	"github.com/ddelellis-pkg/capturegroups"
 	"strings"
+	"strconv"
+	"os/exec"
 )
+
 
 var (
 	BOM = []byte{239, 187, 191}
-	ext = regexp.MustCompile(`\.(?P<ext>[^s\.\\]+)$`)
+	filePath *regexp.Regexp
+	uid, gid int
+	mode os.FileMode
+	stdArgs = strings.Fields("-loglevel error -c:a aac -vbr 5 -map_metadata 0 -vn")
 )
+
+func getSrcStat(conf map[string]string) (err error) {
+	var tmp uint64
+
+	if tmp, err = strconv.ParseUint(conf["mode"], 10, 32); err != nil {
+		return
+	}
+	mode = os.FileMode(tmp)
+
+	if tmp, err = strconv.ParseUint(conf["owner"], 10, 32); err != nil {
+		return
+	}
+	uid = int(tmp)
+
+	if tmp, err = strconv.ParseUint(conf["group"], 10, 32); err != nil {
+		return
+	}
+	gid = int(tmp)
+
+	return
+}
+
+type track struct {
+	relativePath string
+	encoder string
+	needsReencode bool
+}
+
+func generateRegexp(ip, path string) (err error) {
+	reg := fmt.Sprintf(`^(?P<prefix>[/\\]+%s[/\\]%s)[/\\]`, ip, path)
+	reg += `(?P<relative>.+\.(?P<ext>[^\s\r\.\\\/]+))\s*$`
+	filePath, err = regexp.Compile(reg)
+	return
+}
 
 func main() {
 	var (
 		err error
 		conf map[string]string
-		files, guys []string
+		guys []string
+		files []track
 	)
 
+	debugger.Verbose = true
 	defer func() {
 		os.Exit(debugger.DumpErrorStack(err))
 	}()
+
 	if len(os.Args) < 2 {
 		err = fmt.Errorf("Path to playlist file must be the first argument")
 		return
@@ -33,29 +78,123 @@ func main() {
 		return
 	}
 
-	if guys, err = loadPlaylist(os.Args[1], conf["net-ip"], conf["local-path"]); err != nil {
+	if err = getSrcStat(conf); err != nil {
 		return
 	}
 
-	files, err = checkEncoders(guys)
-	fmt.Println(files)
+	if err = generateRegexp(conf["net-ip"], conf["net-path"]); err != nil {
+		return
+	}
+
+	if guys, err = loadPlaylist(os.Args[1]); err != nil {
+		return
+	}
+
+	if files, err = checkEncoders(guys); err != nil {
+		return
+	}
+
+	for _, v := range files {
+		if err = decideFile(v, conf["local-path"], conf["output-root"]); err != nil {
+			return
+		}
+	}
 }
 
-func checkEncoders(files []string) (reencode []string, err error) {
-	for _, v := range files {
-		v = strings.TrimSpace(v)
-		if bytes.HasPrefix([]byte(v), BOM) {
-			continue
+func decideFile(guy track, src, dest string) (err error) {
+	var (
+		srcFile, destDir, destFile string
+		stat os.FileInfo
+		tempFile string
+	)
+	fmt.Print("\033[2K\r")
+	srcFile = src + "/" + guy.relativePath
+
+	if stat, err = os.Stat(srcFile); err != nil {
+		return
+	}
+	destFile = stat.Name()
+	destDir = dest + "/" + strings.TrimSuffix(guy.relativePath, destFile)
+	fmt.Printf(stat.Name() + `\r`)
+
+	if err = os.MkdirAll(destDir, mode); err != nil {
+		return
+	}
+
+	if guy.needsReencode {
+		destFile = destDir + "/" + strings.TrimSuffix(stat.Name(), guy.encoder) + "m4a"
+	} else {
+		destFile = destDir + "/" + destFile
+	}
+
+	if stat, err = os.Stat(destFile); err == nil {
+		if stat.Size() > 0 {
+			return
+		} else {
+			os.Remove(destFile)
 		}
-		if ext.MatchString(v) && ext.FindStringSubmatch(strings.TrimSpace(v))[1] == "flac" {
-			reencode = append(reencode, v)
+	}
+
+	if guy.needsReencode {
+		args := buildCmd(srcFile, tempFile)
+		command := exec.Command("ffmpeg", args...)
+		var stdout, stderr []byte
+
+		if stdout, stderr, err = cmd.RunCmd(command); err != nil {
+			err = fmt.Errorf("failed. %s %s %w", string(stdout), string(stderr), err)
+			return
+		}
+		if err = os.Rename(tempFile, destFile); err != nil {
+			return
+		}
+	} else {
+		err = os.Link(srcFile, destFile)
+		if err != nil {
+			err = fmt.Errorf("failed to link '%s' to '%s': %w", srcFile, destFile, err)
 		}
 	}
 
 	return
 }
 
-func loadPlaylist(path, ip, local string) (paths []string, err error) {
+//ffmpeg -i /mnt/media/Music/Young\ The\ Giant/Mind\ Over\ Matter/11\ -\ Teachers.flac  -c:a aac -vbr 5 -map_metadata 0 hork.m4a
+func buildCmd(src, dest string) ([]string) {
+	args := []string{"-i", src}
+	args = append(args, stdArgs...)
+	args = append(args, dest)
+
+	return args
+}
+
+func checkEncoders(files []string) (tracklist []track, err error) {
+	for _, v := range files {
+		var tmp track
+		if bytes.HasPrefix([]byte(v), BOM) {
+			continue
+		}
+		tmp = scanTrack(v)
+		if tmp.relativePath != "" {
+			tracklist = append(tracklist, tmp)
+		}
+	}
+
+	return
+}
+
+func scanTrack(path string) (guy track) {
+	guy.relativePath = capturegroups.CaptureNamedGroup(filePath, path, "relative")
+	guy.encoder = capturegroups.CaptureNamedGroup(filePath, path, "ext")
+
+	switch strings.ToUpper(guy.encoder) {
+		case "FLAC", "ALAC", "WAV", "APE", "AIFF":
+			guy.needsReencode = true
+		case "", "JPG", "PNG", "GIF", "TXT":
+			return
+	}
+	return
+}
+
+func loadPlaylist(path string) (paths []string, err error) {
 	var (
 		data []byte
 		s string
@@ -66,16 +205,13 @@ func loadPlaylist(path, ip, local string) (paths []string, err error) {
 	}
 	debug("loaded data, %d bytes",len(data))
 
-	s = strings.ReplaceAll(string(data), ip, local)
-	debug("replaced winders with local")
-
+	s = strings.ReplaceAll(string(data), `\r`, `\n`)
 	s = strings.ReplaceAll(s, `\`, "/")
+
 	debug("replaced \\ with /")
 
-	s = strings.ReplaceAll(s, `\r`, `\n`)
-
 	paths = strings.Split(s, "\n")
-	debug("split on newline")
+	debug("split on newline: %d", len(paths))
 	return
 }
 

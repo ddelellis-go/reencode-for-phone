@@ -1,6 +1,12 @@
+github.com/ddelellis-pkg/capturegroups v0.0.0-20260621180456-72d4f89ced74 h1:k+If1XJ8dYOiuzfJdGDSSYcdl/SK82fbKxRi14K8dsw=
+github.com/ddelellis-pkg/capturegroups v0.0.0-20260621180456-72d4f89ced74/go.mod h1:vq2aTy5701cNEMIQWL0JB94z2hc8sSuXfUdnaaxF3Q0=
+github.com/ddelellis-pkg/cmd v0.0.0-20260622001117-a9de1182760e h1:LotZQJV7udMtGEzaKySQuO9sZUqmv6EINj1Kkzl2ssI=
+github.com/ddelellis-pkg/cmd v0.0.0-20260622001117-a9de1182760e/go.mod h1:QXO8CjBCyIquyTtBLVwc6mhTSP9n1ozcIx30CRQLlyU=
 github.com/ddelellis-pkg/debugger v0.0.0-20251203071814-003ea0621c2a h1:v+04fwzl6RvSD/2dCczLMNb/TcA62bkMnUKKQhxCbwE=
 github.com/ddelellis-pkg/debugger v0.0.0-20251203071814-003ea0621c2a/go.mod h1:mZjS3PTNw4ud26J4b5z6NQ5plPCQDPngCUqDvQDmNvg=
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621043928-9b21cc6b680e h1:xEGUJPd7JAOOIBPkBBa1XNrQowGOUpWH7fxoFZakzm4=
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621043928-9b21cc6b680e/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621044756-9f9e959e1798 h1:rMXPLiSH0i+clOVnmMwEoPPTWdhU4JmuEiHbQfVXeXA=
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621044756-9f9e959e1798/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
+github.com/ddelellis-pkg/parsejson v0.0.0-20260621231805-91df80b2f7ec h1:vRJnXW6v3JhOZ2uiTnzOllCk92PHz3mmYpsc/ZsfASo=
+github.com/ddelellis-pkg/parsejson v0.0.0-20260621231805-91df80b2f7ec/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
