@@ -11,6 +11,7 @@ import (
 	"strings"
 	"strconv"
 	"os/exec"
+	"golang.org/x/term"
 )
 
 
@@ -20,6 +21,7 @@ var (
 	uid, gid int
 	mode os.FileMode
 	stdArgs = strings.Fields("-loglevel error -c:a aac -vbr 5 -map_metadata 0 -vn")
+	tempDir string
 )
 
 func getSrcStat(conf map[string]string) (err error) {
@@ -101,28 +103,28 @@ func main() {
 	}
 }
 
-func decideFile(guy track, src, dest string) (err error) {
+func decideFile(guy track, src, destRoot string) (err error) {
 	var (
-		srcFile, destDir, destFile string
+		termWidth int
+		srcFile, destDir, outFile, tempFile, destFile string
 		stat os.FileInfo
-		tempFile string
 	)
-	fmt.Print("\033[2K\r")
 	srcFile = src + "/" + guy.relativePath
 
 	if stat, err = os.Stat(srcFile); err != nil {
 		return
 	}
 	destFile = stat.Name()
-	destDir = dest + "/" + strings.TrimSuffix(guy.relativePath, destFile)
-	fmt.Printf(stat.Name() + `\r`)
+	destDir = destRoot + "/" + strings.TrimSuffix(guy.relativePath, destFile)
+	fmt.Print("\033[2K\r")
 
 	if err = os.MkdirAll(destDir, mode); err != nil {
 		return
 	}
 
 	if guy.needsReencode {
-		destFile = destDir + "/" + strings.TrimSuffix(stat.Name(), guy.encoder) + "m4a"
+		outFile = strings.TrimSuffix(stat.Name(), guy.encoder) + "m4a"
+		destFile = destDir + "/" + outFile
 	} else {
 		destFile = destDir + "/" + destFile
 	}
@@ -135,7 +137,20 @@ func decideFile(guy track, src, dest string) (err error) {
 		}
 	}
 
+	if termWidth, _, err = term.GetSize(int(os.Stdout.Fd())); err == nil {
+		msg := destFile
+		if len(destFile) >= termWidth -5 {
+			msg = destFile[:termWidth -5]
+		}
+		fmt.Print(msg)
+	}
 	if guy.needsReencode {
+		if tempDir == "" {
+			if tempDir, err = os.MkdirTemp(destRoot, ".reencode_"); err != nil {
+				return
+			}
+		}
+		tempFile = tempDir + "/" + outFile
 		args := buildCmd(srcFile, tempFile)
 		command := exec.Command("ffmpeg", args...)
 		var stdout, stderr []byte

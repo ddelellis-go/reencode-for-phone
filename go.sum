@@ -10,3 +10,7 @@ github.com/ddelellis-pkg/parsejson v0.0.0-20260621044756-9f9e959e1798 h1:rMXPLiS
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621044756-9f9e959e1798/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621231805-91df80b2f7ec h1:vRJnXW6v3JhOZ2uiTnzOllCk92PHz3mmYpsc/ZsfASo=
 github.com/ddelellis-pkg/parsejson v0.0.0-20260621231805-91df80b2f7ec/go.mod h1:9+L1pQGjlEuiwFjX0NypT5T8jRjqoqqntzrLk/JTgxU=
+golang.org/x/sys v0.46.0 h1:noSf2Fq6F8DBgS+LysIkx7rIExoNHJsxOAtPp4rthXw=
+golang.org/x/sys v0.46.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
+golang.org/x/term v0.44.0 h1:0rLvDRCtNj0gZkyIXhCyOb2OAzEhLVqc4B+hrsBhrmc=
+golang.org/x/term v0.44.0/go.mod h1:7ze4MdzUzLXpSAoFP1H0bOI9aXDqveSvatT5vKcFh2Y=

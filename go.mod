@@ -10,4 +10,7 @@ require (
 require (
 	github.com/ddelellis-pkg/capturegroups v0.0.0-20260621180456-72d4f89ced74
 	github.com/ddelellis-pkg/cmd v0.0.0-20260622001117-a9de1182760e
+	golang.org/x/term v0.44.0
 )
+
+require golang.org/x/sys v0.46.0 // indirect
